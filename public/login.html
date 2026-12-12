@@ -1,1 +1,45 @@
-<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B.Y PRO - Log in</title><link rel="icon" href="https://bypro-agnc.vercel.app/B.Y%20PRO.png"><link rel="stylesheet" href="style.css"></head><body data-page="login"><main><header><img class="logo" src="https://bypro-agnc.vercel.app/B.Y%20PRO.png" alt="B.Y PRO logo"><h1>B.Y PRO <b>Account</b></h1></header><h2>Log in</h2><form><label>Account ID<input name="userId" type="text" required></label><label>Password<input name="password" type="password" required></label><label><input type="checkbox" id="show"> Show password</label><button>Log in</button></form><label>Log in with QR (take a photo or upload the code)<input type="file" id="qr" accept="image/*"></label><a href="signup.html">Create account</a> · <a href="forgot-password.html">Forgot password?</a><p id="msg" role="status"></p></main><script src="vendor/jsQR.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>B.Y PRO - Log in</title>
+  <link rel="icon" href="https://bypro-agnc.vercel.app/B.Y%20PRO.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <main>
+    <header>
+      <img class="logo" src="https://bypro-agnc.vercel.app/B.Y%20PRO.png" alt="B.Y PRO logo">
+      <h1>B.Y PRO <b>Account</b></h1>
+    </header>
+    <h2>Log in</h2>
+    <form>
+      <label>Account ID
+        <input name="userId" type="text" placeholder="Enter your ID" required autocomplete="off">
+      </label>
+      <label>Password
+        <input name="password" type="password" placeholder="Enter password" required autocomplete="new-password">
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <input type="checkbox" id="show"> Show password
+      </label>
+      <button type="submit">Log in</button>
+    </form>
+    <label style="margin-top:22px">Log in with QR
+      <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">
+        Take a photo or upload the code
+      </span>
+      <input type="file" id="qr" accept="image/*">
+    </label>
+    <p style="text-align:center;margin-top:20px">
+      <a href="signup.html">Create account</a>
+      <span style="color:var(--line-strong)"> · </span>
+      <a href="forgot-password.html">Forgot password?</a>
+    </p>
+    <p id="msg" role="status"></p>
+  </main>
+  <script src="vendor/jsQR.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
