@@ -45,15 +45,20 @@
         </label>
       </div>
 
-      <!-- Step 3: terms -->
+      <!-- Step 3: terms — الزر خارج الـ label -->
       <div class="step" hidden>
-        <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px">
-          <input type="checkbox" name="acceptTerms" required style="margin-top:3px">
-          <span style="font-weight:400;font-size:13px;color:#333">
-            I have read and agree to the
-            <button type="button" class="linkish" id="openTerms">Terms of Service and Privacy Notice</button>
-          </span>
-        </label>
+        <div style="display:flex;align-items:flex-start;gap:10px;margin-top:8px">
+          <input type="checkbox" name="acceptTerms" id="acceptTerms" required style="margin-top:3px;flex-shrink:0">
+          <div style="flex:1">
+            <label for="acceptTerms"
+                   style="display:inline;margin:0;font-weight:400;font-size:13px;color:#333;cursor:pointer">
+              I have read and agree to the
+            </label>
+            <button type="button" class="linkish" id="openTerms">
+              Terms of Service and Privacy Notice
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="wizard-actions">
@@ -117,12 +122,29 @@
         document.body.style.overflow = '';
       }
 
-      openBtn.addEventListener('click', open);
+      /* ✅ منع أي سلوك افتراضي + إيقاف انتشار الحدث
+         حتى لو كان الزر داخل أي عنصر آخر */
+      openBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        open();
+      });
+
       closeBtn.addEventListener('click', close);
       closeAction.addEventListener('click', close);
-      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
-      document.addEventListener('keydown', (e) => {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) close();
+      });
+      document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal.classList.contains('open')) close();
+      });
+
+      /* ✅ شبكة أمان: event delegation — يعمل حتى لو تغيّر مكان الزر */
+      document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#openTerms')) {
+          e.preventDefault();
+          open();
+        }
       });
     })();
   </script>

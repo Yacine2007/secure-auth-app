@@ -32,17 +32,18 @@ body {
   background: var(--bg-page);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;      /* mobile: real viewport height */
   display: flex;
-  align-items: flex-start;
+  align-items: center;     /* ✅ توسيط عمودي */
   justify-content: center;
-  padding: 12px;
+  padding: 16px;
   -webkit-font-smoothing: antialiased;
 }
 
 main {
   width: 100%;
   max-width: 400px;
-  margin: 12px auto;
+  margin: 0;               /* ✅ أزلنا 12px auto — التوسيط من body */
   background: var(--card);
   border-radius: var(--radius-lg);
   padding: 30px 24px;
@@ -141,7 +142,6 @@ td button {
 }
 td button:hover { background: var(--blue); color: #fff; }
 
-/* Blue full-width button (QR trigger) */
 button.btn-blue, .btn.btn-blue {
   width: 100%;
   background: var(--blue);
@@ -150,7 +150,6 @@ button.btn-blue, .btn.btn-blue {
 }
 button.btn-blue:hover, .btn.btn-blue:hover { background: var(--blue-dark); }
 
-/* Secondary (Back) */
 button.btn-secondary {
   background: #f0f4ff;
   color: var(--blue);
@@ -224,7 +223,7 @@ code {
   border: none;
   color: var(--blue);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 13px;
   padding: 0;
   margin: 0;
   cursor: pointer;
@@ -289,7 +288,7 @@ code {
 .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 .modal-actions button { flex: 1; }
 
-/* ---------- QR options (camera / upload) ---------- */
+/* ---------- QR options ---------- */
 .qr-option {
   display: flex;
   align-items: center;
@@ -306,10 +305,7 @@ code {
   transition: 0.2s;
   font-family: inherit;
 }
-.qr-option:hover {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-}
+.qr-option:hover { border-color: var(--blue); background: var(--blue-soft); }
 .qr-option .qr-icon {
   font-size: 20px;
   width: 44px;
@@ -362,16 +358,8 @@ code {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-.wizard-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 24px;
-}
-.wizard-actions button {
-  flex: 1;
-  width: auto;
-  margin: 0;
-}
+.wizard-actions { display: flex; gap: 10px; margin-top: 24px; }
+.wizard-actions button { flex: 1; width: auto; margin: 0; }
 
 /* ---------- Loading overlay ---------- */
 .loading-overlay {
@@ -397,7 +385,6 @@ code {
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
-
 .loading-text {
   color: #fff;
   font-size: 16px;
@@ -405,7 +392,6 @@ code {
   display: flex;
   align-items: center;
 }
-
 .loading-text .dots span {
   display: inline-block;
   animation: blink 1.4s infinite;
