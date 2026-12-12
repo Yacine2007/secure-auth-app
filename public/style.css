@@ -1,0 +1,6 @@
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#e5e5e5;font-family:system-ui;padding:16px}
+main{max-width:400px;margin:auto;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;padding:22px}
+body[data-page=admin] main{max-width:1000px}header{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;margin:0;object-fit:contain}h1{font-size:22px}h2{font-size:17px}h1 b,a{color:#3b82f6}label{display:block;margin:10px 0;color:#9ca3af}
+input:not([type=checkbox]){display:block;width:100%;padding:11px;margin-top:4px;background:#0a0a0a;color:#fff;border:1px solid #2a2a2a;border-radius:10px}
+button,.btn{display:inline-block;padding:10px 16px;margin:4px;background:#3b82f6;color:#fff;border:0;border-radius:10px;cursor:pointer;text-decoration:none}
+code{word-break:break-all;display:block}img{display:block;max-width:100%;margin:10px auto}.scroll,pre{overflow:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #2a2a2a;text-align:start}#msg{color:#ef4444}

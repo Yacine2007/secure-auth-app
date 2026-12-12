@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: by-pro-accounts-login
+    env: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
