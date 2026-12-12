@@ -13,6 +13,26 @@ document.body.appendChild(loadingEl);
 const showLoading = () => loadingEl.classList.add('open');
 const hideLoading = () => loadingEl.classList.remove('open');
 
+// In-page replacements for the browser's own dialogs and validation bubbles.
+if ($('#copy')) $('#copy').onclick = async () => { await navigator.clipboard.writeText($('#uid').textContent); $('#copy').textContent = 'Copied'; };
+const invalid = (f) => say(`${f.closest('label')?.firstChild.textContent.trim() || 'This box'}: ${f.validity.valueMissing ? 'required' : f.validationMessage}`);
+document.querySelectorAll('form').forEach((f) => { f.noValidate = true; });
+function ask(message, value) {
+  return new Promise((done) => {
+    const box = document.createElement('div'); box.className = 'modal open'; box.style.zIndex = 10001;
+    const card = document.createElement('div'); card.className = 'modal-content';
+    const text = document.createElement('p'); text.textContent = message;
+    const input = document.createElement('input'); input.value = value || ''; input.hidden = value === undefined;
+    const row = document.createElement('div'); row.className = 'modal-actions';
+    for (const [label, ok] of [['Cancel', false], ['OK', true]]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = () => { box.remove(); done(ok && (value === undefined || input.value.trim())); };
+      row.append(b);
+    }
+    card.append(text, input, row); box.append(card); document.body.append(box);
+  });
+}
+
 const embed = new URLSearchParams(location.search).get('embed');
 
 async function api(path, body, method = body ? 'POST' : 'GET', retry = true) {
@@ -57,12 +77,8 @@ const run = (f) => async (ev) => {
 async function loggedIn(token) {
   sessionStorage.bypro = token;
   if (embed && window.parent !== window) {
-    const { embed: allowed } = await api('/config');
-    if (allowed.includes(embed))
-      return window.parent.postMessage(
-        { type: 'BYPRO_LOGIN', accessToken: token },
-        embed
-      );
+    const r = await api('/sso/token', { app: embed });
+    return window.parent.postMessage({ type: 'BYPRO_LOGIN', token: r.token }, embed);
   }
   await showAccount();
 }
@@ -79,6 +95,8 @@ async function showAccount() {
 /* ---------- Form submit (login / signup / verify) ---------- */
 const form = $('form');
 if (form) form.onsubmit = run(async () => {
+  const bad = [...form.querySelectorAll('input')].find((f) => !f.checkValidity());
+  if (bad) return invalid(bad);
   const b = Object.fromEntries([...new FormData(form)].filter(([, v]) => v));
   if (page === 'login') return loggedIn((await api('/auth/login', b)).accessToken);
   if (page === 'signup') {
@@ -88,8 +106,9 @@ if (form) form.onsubmit = run(async () => {
   }
   if (page === 'verify-email') {
     const r = await api('/auth/verify-email', b);
-    alert('Verified. Your account ID: ' + r.userId);
-    location.href = 'login.html';
+    $('#verifyBox').hidden = true; $('#done').hidden = false;
+    $('#uid').textContent = r.userId;
+    $('#qrimg').src = $('#save').href = r.qrDataUrl;
   }
 });
 
@@ -124,12 +143,12 @@ if (page === 'signup') {
   const validateStep = () => {
     const fields = steps[current - 1].querySelectorAll('input[required]');
     for (const f of fields) {
-      if (!f.checkValidity()) { f.reportValidity(); return false; }
+      if (!f.checkValidity()) { invalid(f); return false; }
     }
     return true;
   };
 
-  btnNext.onclick = () => { if (validateStep()) showStep(current + 1); };
+  btnNext.onclick = () => { say(); if (validateStep()) showStep(current + 1); };
   btnBack.onclick = () => showStep(current - 1);
 
   form.onkeydown = (e) => { if (e.key === 'Enter' && current < steps.length) { e.preventDefault(); btnNext.click(); } };
@@ -324,7 +343,7 @@ if (page === 'admin') {
         const b = document.createElement('button');
         b.textContent = label;
         b.onclick = run(async () => {
-          if (!confirm(label + ' ' + a.name + '?')) return;
+          if (!(await ask(label + ' ' + a.name + '?'))) return;
           await fn();
           await load();
         });
@@ -336,7 +355,7 @@ if (page === 'admin') {
       const ed = document.createElement('button');
       ed.textContent = 'Edit';
       ed.onclick = run(async () => {
-        const name = prompt('New name', a.name);
+        const name = await ask('New name', a.name);
         if (name) {
           await api(`/admin/accounts/${a.userId}/edit`, { name });
           await load();

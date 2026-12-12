@@ -7,6 +7,7 @@ const { col } = require('../db/mongo');
 const sec = require('../utils/security');
 const auth = require('../services/auth.service');
 const email = require('../services/email.service');
+const QR = require('qrcode');
 
 const COOKIE = '__Host-bypro_refresh';
 const cookie = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' };
@@ -57,7 +58,9 @@ router.post('/verify-email', rl(5, 10), body({ email: mail, code: z.string().reg
   await col('users').updateOne({ userId: user.userId }, { $set: { emailVerified: true, status: 'active' } });
   await col('otps').deleteOne({ userId: user.userId });
   await auth.audit('email_verified', req, user.userId);
-  res.json({ success: true, userId: user.userId });
+  const raw = crypto.randomBytes(32).toString('hex');
+  await col('qr_tokens').insertOne({ tokenHash: sec.sha256(raw), userId: user.userId, used: false, expiresAt: new Date(Date.now() + 31536e6) });
+  res.json({ success: true, userId: user.userId, qrDataUrl: await QR.toDataURL(`BYPRO-QR:${raw}`, { width: 260 }) });
 }));
 
 router.post('/login', rl(10, 15), body({ userId, password: z.string().min(1).max(128) }), wrap(async (req, res) => {

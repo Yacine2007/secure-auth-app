@@ -27,7 +27,7 @@ r.post('/auth/change-password', limit({ windowMs: 900000, limit: 10 }), need(), 
   await revoke(q.user.userId); await auth.audit('password_changed', q, q.user.userId);
   s.json({ success: true });
 }));
-r.post('/auth/avatar', need(), (q, s, n) => upload(q, s, (e) => (e ? no(s, 400, 'File too large or invalid') : n())), wrap(async (q, s) => {
+const avatarHandlers = [(q, s, n) => upload(q, s, (e) => (e ? no(s, 400, 'File too large or invalid') : n())), wrap(async (q, s) => {
   if (!q.file || !['image/jpeg', 'image/png', 'image/webp'].includes(q.file.mimetype)) return no(s, 400, 'Only JPEG, PNG or WEBP');
   let image;
   try {
@@ -39,7 +39,8 @@ r.post('/auth/avatar', need(), (q, s, n) => upload(q, s, (e) => (e ? no(s, 400, 
   await col('users').updateOne({ userId: q.user.userId }, { $set: { avatarUrl: data.data.url } });
   await auth.audit('avatar_uploaded', q, q.user.userId);
   s.json({ success: true, url: data.data.url });
-}));
+})];
+r.post('/auth/avatar', need(), ...avatarHandlers);
 r.post('/admin/accounts/:id/edit', need('admin'), wrap(async (q, s) => {
   const name = String(q.body?.name || '').trim();
   if (name.length < 2 || name.length > 80) return no(s, 400, 'Name must be 2-80 characters');
@@ -47,4 +48,4 @@ r.post('/admin/accounts/:id/edit', need('admin'), wrap(async (q, s) => {
   if (!x.matchedCount) return no(s, 404, 'Not found');
   await auth.audit('admin_edit', q, q.params.id); s.json({ success: true });
 }));
-module.exports = r;
+module.exports = Object.assign(r, { avatarHandlers });
