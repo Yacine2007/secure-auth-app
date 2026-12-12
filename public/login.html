@@ -14,6 +14,7 @@
       <h1>B.Y PRO <b>Account</b></h1>
     </header>
     <h2>Log in</h2>
+
     <form>
       <label>Account ID
         <input name="userId" type="text" placeholder="Enter your ID" required autocomplete="off">
@@ -26,19 +27,64 @@
       </label>
       <button type="submit">Log in</button>
     </form>
-    <label style="margin-top:22px">Log in with QR
-      <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">
-        Take a photo or upload the code
-      </span>
-      <input type="file" id="qr" accept="image/*">
-    </label>
+
+    <button type="button" id="qrBtn" class="btn-blue">
+      <span style="font-size:18px">📷</span> Log in with QR code
+    </button>
+
     <p style="text-align:center;margin-top:20px">
       <a href="signup.html">Create account</a>
       <span style="color:var(--line-strong)"> · </span>
       <a href="forgot-password.html">Forgot password?</a>
     </p>
+
     <p id="msg" role="status"></p>
   </main>
+
+  <!-- QR modal -->
+  <div class="modal" id="qrModal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="qrClose" aria-label="Close">&times;</button>
+
+      <!-- Choice view -->
+      <div id="qrChoice">
+        <h2>Log in with QR</h2>
+        <p class="version">Choose how to scan your QR code</p>
+
+        <button type="button" class="qr-option" id="qrCameraBtn">
+          <span class="qr-icon">📷</span>
+          <span class="qr-body">
+            <strong>Live scan</strong>
+            <small>Use your camera</small>
+          </span>
+        </button>
+
+        <button type="button" class="qr-option" id="qrUploadBtn">
+          <span class="qr-icon">📁</span>
+          <span class="qr-body">
+            <strong>Upload image</strong>
+            <small>Choose from device</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Camera panel -->
+      <div id="qrCameraPanel" hidden>
+        <h2>Scan with camera</h2>
+        <video id="qrVideo" autoplay playsinline></video>
+        <button type="button" id="qrCapture">Capture</button>
+      </div>
+
+      <!-- Upload panel -->
+      <div id="qrUploadPanel" hidden>
+        <h2>Upload QR image</h2>
+        <input type="file" id="qrFile" accept="image/*">
+      </div>
+
+      <p id="qrMsg" role="status"></p>
+    </div>
+  </div>
+
   <script src="vendor/jsQR.js"></script>
   <script src="app.js"></script>
 </body>
