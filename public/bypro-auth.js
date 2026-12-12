@@ -13,6 +13,7 @@ window.BYPROAuth = class {
   show() {
     this.hide();
     this.frame = document.createElement('iframe');
+    this.frame.allow = 'camera';
     this.frame.src = `${this.base}/login.html?embed=${encodeURIComponent(location.origin)}`;
     this.frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999999';
     document.body.append(this.frame);

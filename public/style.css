@@ -412,3 +412,4 @@ code {
   th, td { padding: 10px; font-size: 13px; }
   .modal-content { max-height: 92vh; padding: 22px 18px; }
 }
+details{margin:14px 0;font-size:14px}summary{cursor:pointer;color:var(--blue)}#account>button,#account>.btn{width:100%;margin:10px 0 0}#av{width:96px;height:96px;object-fit:cover;border-radius:50%}#uid{text-align:center;font-size:24px;letter-spacing:4px}

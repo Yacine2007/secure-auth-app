@@ -13,14 +13,15 @@
       <img class="logo" src="https://bypro-agnc.vercel.app/B.Y%20PRO.png" alt="B.Y PRO logo">
       <h1>B.Y PRO <b>Account</b></h1>
     </header>
+    <div id="loginBox">
     <h2>Log in</h2>
 
     <form>
       <label>Account ID
-        <input name="userId" type="text" placeholder="Enter your ID" required autocomplete="off">
+        <input name="userId" type="text" placeholder="6-digit ID" inputmode="numeric" maxlength="6" required autocomplete="off">
       </label>
       <label>Password
-        <input name="password" type="password" placeholder="Enter password" required autocomplete="new-password">
+        <input name="password" type="password" placeholder="Enter password" required autocomplete="current-password">
       </label>
       <label style="display:flex;align-items:center;gap:8px;margin-top:10px">
         <input type="checkbox" id="show"> Show password
@@ -37,6 +38,22 @@
       <span style="color:var(--line-strong)"> · </span>
       <a href="forgot-password.html">Forgot password?</a>
     </p>
+
+    </div>
+
+    <section id="account" hidden>
+      <h2>My account</h2>
+      <img id="av" alt="" width="96" hidden>
+      <p id="hello"></p>
+      <code id="uid"></code>
+      <a class="btn btn-blue" href="admin.html" id="adm" hidden>Admin dashboard</a>
+      <button type="button" class="btn-blue" id="gen">New login QR code</button>
+      <div id="qrbox" hidden><img id="qrimg" alt="Login QR code"><p>Save it now. It works once, and a new code cancels the old one.</p><a class="btn btn-blue" id="save" download="bypro-qr.png">Save QR</a></div>
+      <details><summary>Profile photo</summary><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></details>
+      <details><summary>Change password</summary><input type="password" id="old" placeholder="Current password"><input type="password" id="new" placeholder="New password (15+)"><button type="button" id="chg">Change</button></details>
+      <button type="button" class="btn-secondary" id="logoutBtn">Log out</button>
+      <button type="button" class="btn-secondary" id="out">Log out from all devices</button>
+    </section>
 
     <p id="msg" role="status"></p>
   </main>

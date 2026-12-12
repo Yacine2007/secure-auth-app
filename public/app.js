@@ -25,19 +25,20 @@ async function api(path, body, method = body ? 'POST' : 'GET', retry = true) {
     body: body && JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && retry && ['welcome', 'admin'].includes(page)) {
+  if (res.status === 401 && retry && sessionStorage.bypro && !/\/auth\/(login|qr-login)/.test(path)) {
     const r = await fetch('/api/v1/auth/refresh', { method: 'POST' });
-    if (!r.ok) { location.href = 'login.html'; throw data; }
+    if (!r.ok) { sessionStorage.clear(); location.href = 'login.html'; throw data; }
     sessionStorage.bypro = (await r.json()).accessToken;
     return api(path, body, method, false);
   }
-  if (!res.ok) throw data;
+  if (!res.ok) throw { error: `Request failed (${res.status})`, ...data };
   return data;
 }
 
 const errorText = (e) =>
   (e.issues?.map((i) => i.field + ': ' + i.message).join(' | ')) ||
   e.error ||
+  e.message ||
   'Request failed';
 
 const run = (f) => async (ev) => {
@@ -63,7 +64,16 @@ async function loggedIn(token) {
         embed
       );
   }
-  location.href = 'welcome.html';
+  await showAccount();
+}
+
+async function showAccount() {
+  const { user } = await api('/auth/me');
+  $('#loginBox').hidden = true; $('#account').hidden = false;
+  $('#hello').textContent = `Welcome, ${user.name} (${user.email})`;
+  $('#uid').textContent = user.userId;
+  $('#adm').hidden = user.role !== 'admin';
+  if (user.avatarUrl) { $('#av').src = user.avatarUrl; $('#av').hidden = false; }
 }
 
 /* ---------- Form submit (login / signup / verify) ---------- */
@@ -121,6 +131,17 @@ if (page === 'signup') {
 
   btnNext.onclick = () => { if (validateStep()) showStep(current + 1); };
   btnBack.onclick = () => showStep(current - 1);
+
+  form.onkeydown = (e) => { if (e.key === 'Enter' && current < steps.length) { e.preventDefault(); btnNext.click(); } };
+  const match = () => form.passwordConfirm.setCustomValidity(form.passwordConfirm.value === form.password.value ? '' : 'Passwords do not match');
+  form.passwordConfirm.addEventListener('input', match);
+  form.password.addEventListener('input', match);
+
+  const terms = $('#termsModal');
+  const toggleTerms = (show) => { terms.classList.toggle('open', show); document.body.style.overflow = show ? 'hidden' : ''; };
+  $('#openTerms').onclick = () => toggleTerms(true);
+  $('#closeTerms').onclick = $('#termsCloseBtn').onclick = () => toggleTerms(false);
+  terms.onclick = (e) => { if (e.target === terms) toggleTerms(false); };
 
   showStep(1);
 }
@@ -241,20 +262,13 @@ if (page === 'forgot-password') {
   };
 }
 
-/* ---------- Welcome ---------- */
-if (page === 'welcome') {
-  const gen = run(async () => {
+/* ---------- My account ---------- */
+if (page === 'login') {
+  $('#gen').onclick = run(async () => {
     const r = await api('/auth/qr/generate', {});
     $('#qrimg').src = $('#save').href = r.qrDataUrl;
+    $('#qrbox').hidden = false;
   });
-  run(async () => {
-    const { user } = await api('/auth/me');
-    $('#uid').textContent = user.userId;
-    $('#adm').hidden = user.role !== 'admin';
-    if (user.avatarUrl) $('#av').src = user.avatarUrl;
-    await gen();
-  })();
-  $('#gen').onclick = gen;
   $('#photo').onchange = run(async () => {
     const f = new FormData();
     f.append('avatar', $('#photo').files[0]);
@@ -265,7 +279,7 @@ if (page === 'welcome') {
     });
     const d = await res.json();
     if (!res.ok) throw d;
-    $('#av').src = d.url;
+    $('#av').src = d.url; $('#av').hidden = false;
   });
   $('#chg').onclick = run(async () => {
     await api('/auth/change-password', {
@@ -275,12 +289,23 @@ if (page === 'welcome') {
     sessionStorage.clear();
     location.href = 'login.html';
   });
-  $('#copy').onclick = () => navigator.clipboard.writeText($('#uid').textContent);
   $('#out').onclick = run(async () => {
     await api('/auth/logout-all', {});
     sessionStorage.clear();
     location.href = 'login.html';
   });
+  $('#logoutBtn').onclick = run(async () => {
+    await api('/auth/logout', {});
+    sessionStorage.clear();
+    location.href = 'login.html';
+  });
+  // Restore an existing session (not inside an embedding app).
+  if (!embed) (async () => {
+    try {
+      if (!sessionStorage.bypro) sessionStorage.bypro = (await api('/auth/refresh', {})).accessToken;
+      await showAccount();
+    } catch { sessionStorage.removeItem('bypro'); }
+  })();
 }
 
 /* ---------- Admin ---------- */

@@ -37,7 +37,7 @@ r.post('/auth/qr-login', qrLimit, wrap(async (q, s) => {
   const { token } = q.body || {};
   const t = typeof token === 'string' && await col('qr_tokens').findOneAndUpdate({ tokenHash: sha256(token), used: false, expiresAt: { $gt: new Date() } }, { $set: { used: true } });
   const user = t && await col('users').findOne({ userId: t.userId, status: 'active' });
-  if (!user) { await auth.audit('qr_login_failed', q); return no(s, 401); }
+  if (!user) { await auth.audit('qr_login_failed', q); return s.status(401).json({ success: false, error: 'This QR code was already used or replaced. Log in with your password and create a new one.' }); }
   const x = await auth.createSession(user); await auth.audit('qr_login_success', q, user.userId);
   s.cookie(COOKIE, x.raw, { httpOnly: true, secure: true, sameSite: 'strict', path: '/', maxAge: 2592e6 }).json({ success: true, accessToken: x.token });
 }));

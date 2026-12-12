@@ -13,7 +13,7 @@ async function sendOtp(user) {
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await col('otps').replaceOne({ userId: user.userId },
     { userId: user.userId, codeHash: sha256(code), attempts: 0, expiresAt: new Date(Date.now() + 600000) }, { upsert: true });
-  await email.send(user.email, 'B.Y PRO verification code', `Your account ID: ${user.userId}\nVerification code: ${code}\nIt expires in 10 minutes.`);
+  return email.send(user.email, 'B.Y PRO verification code', `Your account ID: ${user.userId}\nVerification code: ${code}\nIt expires in 10 minutes.`);
 }
 
 const accessToken = (user, sid) => jwt.sign({ sub: user.userId, sid, role: user.role }, env.JWT_ACCESS_SECRET, { ...JWT_OPTS, algorithm: 'HS256', expiresIn: '15m' });

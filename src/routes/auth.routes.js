@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { z } = require('zod');
-const { ulid } = require('ulid');
+const crypto = require('crypto');
+const { insertUser } = require('../utils/ids');
 const limit = require('express-rate-limit');
 const { col } = require('../db/mongo');
 const sec = require('../utils/security');
@@ -9,7 +10,7 @@ const email = require('../services/email.service');
 
 const COOKIE = '__Host-bypro_refresh';
 const cookie = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' };
-const rl = (max, minutes) => limit({ windowMs: minutes * 60000, limit: max, standardHeaders: true, legacyHeaders: false });
+const rl = (max, minutes) => limit({ windowMs: minutes * 60000, limit: max, message: { error: 'Too many attempts. Please wait and try again.' }, standardHeaders: true, legacyHeaders: false });
 const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 const body = (shape) => (req, res, next) => {
   const r = z.object(shape).strict().safeParse(req.body);
@@ -19,20 +20,33 @@ const body = (shape) => (req, res, next) => {
 const fail = (req, res, code, error, extra) => res.status(code).json({ success: false, error, ...extra, requestId: req.id });
 const password = z.string().min(15).max(128).refine((p) => p === p.trim(), 'No leading/trailing spaces');
 const mail = z.string().email().max(254).transform((s) => s.toLowerCase());
-const userId = z.string().trim().toUpperCase().length(26);
+const userId = z.string().trim().regex(/^\d{6}$/);
 let dummyHash;
 
 router.post('/signup', rl(5, 60), body({
-  fullName: z.string().trim().min(2).max(80), email: mail, phone: z.string().regex(/^\+?[1-9]\d{6,14}$/).optional(),
+  fullName: z.string().trim().min(2).max(80), email: mail, phone: z.string().transform((v) => v.replace(/[\s().-]/g, '')).pipe(z.string().regex(/^\+?\d{7,15}$/, 'Invalid phone number')).optional(),
   password, passwordConfirm: z.string().max(128), acceptTerms: z.literal(true),
 }), wrap(async (req, res) => {
   const b = req.body;
   if (b.password !== b.passwordConfirm) return fail(req, res, 400, 'Passwords do not match');
   if (await sec.isBreached(b.password)) return fail(req, res, 400, 'This password appeared in a data breach');
-  const user = { userId: ulid(), name: b.fullName, email: b.email, phone: b.phone || null, passwordHash: await sec.hashPassword(b.password),
+  const user = { userId: String(crypto.randomInt(100000, 1000000)), name: b.fullName, email: b.email, phone: b.phone || null, passwordHash: await sec.hashPassword(b.password),
     role: 'user', status: 'pending', emailVerified: false, failedLoginCount: 0, createdAt: new Date(), termsVersion: '1.0', termsAcceptedAt: new Date() };
-  try { await col('users').insertOne(user); await auth.sendOtp(user); await auth.audit('signup', req, user.userId); }
-  catch (e) { if (e.code !== 11000) throw e; } // same answer, so emails cannot be probed
+  // Same answer for new and existing emails; what differs is only what the mailbox receives.
+  let sent;
+  const existing = await col('users').findOne({ email: b.email });
+  if (!existing) {
+    user.userId = await insertUser(user);
+    await auth.audit('signup', req, user.userId);
+    sent = await auth.sendOtp(user);
+  } else if (existing.status === 'pending') {
+    const { userId: ignored, createdAt, ...fresh } = user;
+    await col('users').updateOne({ userId: existing.userId }, { $set: fresh });
+    sent = await auth.sendOtp(existing);
+  } else {
+    sent = await email.send(b.email, 'B.Y PRO: you already have an account', `An account already exists for this email. Your ID: ${existing.userId}`);
+  }
+  if (!sent) return fail(req, res, 502, 'We could not send the email. Please try again later.');
   res.status(201).json({ success: true, userId: user.userId, email: user.email, message: 'Verification code sent' });
 }));
 
